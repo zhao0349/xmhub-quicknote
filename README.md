@@ -1,6 +1,6 @@
 # NAS 便笺
 
-在手机和电脑上查看或编辑同一张便笺。点击「保存便笺」后，文本写入 NAS 的 `/data/backup/plugins/quicknote/data/note.txt`。升级和默认卸载均保留便笺。
+在手机和电脑上查看或编辑同一张便笺。编辑时可查看当前长度。点击「保存便笺」后，文本写入 NAS 的 `/data/backup/plugins/quicknote/data/note.txt`。升级和默认卸载均保留便笺。
 
 它包含一个 Python WSGI 后端和静态页面。 本插件作为独立仓库开发和发版。程序与安装包内的网关适配器使用 GPL-3.0-only。
 
@@ -26,4 +26,4 @@ python xmhub-plugin.pyz dev . --port 8000
 python xmhub-plugin.pyz pack . --unsigned --out dist
 ```
 
-GitHub Actions 的 **发布插件** 工作流从主分支发布当前 `plugin.json` 版本。维护者需配置长期 P-256 私钥的 Actions Secret `PLUGIN_SOURCE_SIGNING_KEY`。工作流会公开已签名的发行附件，回读并验证，再更新同仓库的 `catalog` 分支。[开发工具和协议](https://github.com/zhao0349/xiaomi-nas-plugin-hub/blob/main/docs/EXTENSION_DEVELOPMENT.md)
+GitHub Actions 的 **发布插件** 工作流从主分支发布当前 `plugin.json` 版本。维护者需配置长期 P-256 私钥的 Actions Secret `PLUGIN_SOURCE_SIGNING_KEY`。工作流会公开已签名的发行附件，回读并验证，再更新同仓库的 `catalog` 分支。[开发工具和协议](https://github.com/zhao0349/xiaomi-nas-plugin-hub/blob/95dbe9f7cbbe54255bcbdbee643609343a56f2e8/docs/EXTENSION_DEVELOPMENT.md)

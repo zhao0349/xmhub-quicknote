@@ -2,7 +2,12 @@ const form = document.querySelector('form');
 const note = document.querySelector('textarea');
 const save = document.querySelector('button');
 const status = document.querySelector('#status');
+const count = document.querySelector('#count');
 let saved = '';
+
+function showLength() {
+  count.textContent = note.value.length + ' / ' + note.maxLength;
+}
 
 async function load() {
   try {
@@ -10,6 +15,7 @@ async function load() {
     if (!response.ok) throw new Error('读取失败，请刷新重试。');
     saved = (await response.json()).text;
     note.value = saved;
+    showLength();
     note.disabled = false;
     status.textContent = '已读取';
   } catch (error) {
@@ -17,6 +23,7 @@ async function load() {
   }
 }
 note.addEventListener('input', () => {
+  showLength();
   save.disabled = note.value === saved;
   status.textContent = save.disabled ? '已保存' : '有未保存的更改';
 });
