@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: zhao0349/xiaomi-nas-plugin-hub
-          ref: 95dbe9f7cbbe54255bcbdbee643609343a56f2e8
+          ref: 9c24e158a330ccecdfc9dd6cb330f6cf1ccd49ba
           path: .xmhub-tools
           persist-credentials: false
       - name: 构建、签名并更新软件源
