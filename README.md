@@ -21,9 +21,16 @@ https://raw.githubusercontent.com/zhao0349/xmhub-quicknote/catalog/catalog.json
 页面位于 `ui/`，业务入口是 `backend/app.py` 的 WSGI `application`。 修改 `plugin.json` 中的版本后，可用开发工具检查项目或生成开发模式手动安装包。
 
 ```sh
-python xmhub-plugin.pyz check .
-python xmhub-plugin.pyz dev . --port 8000
-python xmhub-plugin.pyz pack . --unsigned --out dist
+# 首次在本仓库目录中获取与发布工作流一致的 SDK，开发机需要 Git 与 Python 3.11 或更高版本
+git init ../xmhub-sdk-src
+git -C ../xmhub-sdk-src fetch --depth=1 https://github.com/zhao0349/xiaomi-nas-plugin-hub.git 95dbe9f7cbbe54255bcbdbee643609343a56f2e8
+git -C ../xmhub-sdk-src checkout --detach FETCH_HEAD
+python ../xmhub-sdk-src/scripts/build_plugin_sdk.py --output ../xmhub-plugin.pyz
+
+python ../xmhub-plugin.pyz check .
+python ../xmhub-plugin.pyz dev . --port 8000
+# 打开终端打印的本机地址，预览结束后按 Ctrl+C
+python ../xmhub-plugin.pyz pack . --unsigned --out dist
 ```
 
 GitHub Actions 的 **发布插件** 工作流从主分支发布当前 `plugin.json` 版本。维护者需配置长期 P-256 私钥的 Actions Secret `PLUGIN_SOURCE_SIGNING_KEY`。工作流会公开已签名的发行附件，回读并验证，再更新同仓库的 `catalog` 分支。[开发工具和协议](https://github.com/zhao0349/xiaomi-nas-plugin-hub/blob/95dbe9f7cbbe54255bcbdbee643609343a56f2e8/docs/EXTENSION_DEVELOPMENT.md)
