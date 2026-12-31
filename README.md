@@ -18,19 +18,34 @@ https://raw.githubusercontent.com/zhao0349/xmhub-quicknote/catalog/catalog.json
 
 ## 开发与发版
 
-页面位于 `ui/`，业务入口是 `backend/app.py` 的 WSGI `application`。 修改 `plugin.json` 中的版本后，可用开发工具检查项目或生成开发模式手动安装包。
+页面位于 `ui/`，便笺的读写由 `backend/app.py` 中的 WSGI 应用处理。本地预览会把测试便笺保存在 `.xmhub-dev/data/`。
+
+开发机需要 Python 3.11 或更高版本，以及用于验签的 OpenSSL。请从可信渠道取得 Hub 的[独立下载脚本](https://github.com/zhao0349/xiaomi-nas-plugin-hub/blob/main/scripts/download_plugin_sdk.py)，保存到本仓库的上一级目录。待 SDK 1.6.2 正式发布后，在本仓库运行以下命令。版本查询应只输出 `1.6.2`。
 
 ```sh
-# 首次在本仓库目录中获取与发布工作流一致的 SDK，开发机需要 Git 与 Python 3.11 或更高版本
-git init ../xmhub-sdk-src
-git -C ../xmhub-sdk-src fetch --depth=1 https://github.com/zhao0349/xiaomi-nas-plugin-hub.git 9c24e158a330ccecdfc9dd6cb330f6cf1ccd49ba
-git -C ../xmhub-sdk-src checkout --detach FETCH_HEAD
-python ../xmhub-sdk-src/scripts/build_plugin_sdk.py --output ../xmhub-plugin.pyz
-
+python ../download_plugin_sdk.py 1.6.2 --output ../xmhub-plugin.pyz
+python ../xmhub-plugin.pyz --version
 python ../xmhub-plugin.pyz check .
 python ../xmhub-plugin.pyz dev . --port 8000
 # 打开终端打印的本机地址，预览结束后按 Ctrl+C
 python ../xmhub-plugin.pyz pack . --unsigned --out dist
 ```
 
-GitHub Actions 的 **发布插件** 工作流从主分支发布当前 `plugin.json` 版本。维护者需配置长期 P-256 私钥的 Actions Secret `PLUGIN_SOURCE_SIGNING_KEY`。工作流会公开已签名的发行附件，回读并验证，再更新同仓库的 `catalog` 分支。[开发工具和协议](https://github.com/zhao0349/xiaomi-nas-plugin-hub/blob/9c24e158a330ccecdfc9dd6cb330f6cf1ccd49ba/docs/EXTENSION_DEVELOPMENT.md)
+### 从 GitHub Actions 发布
+
+1. 切换前，确认 Hub 的 `sdk-v1.6.2` 标签下有 `.github/workflows/publish-extension.yml`，并用上面的命令验签该版本的 `.pyz` 和 `.pyz.sig`。以后升级时要一起更新[发布工作流](.github/workflows/release.yml)中的标签和 `sdk_version`。
+2. 沿用本软件源的长期 P-256 私钥，将其保存在仓库 Actions Secret `PLUGIN_SOURCE_SIGNING_KEY`。发布新版本前递增 `plugin.json` 的版本并合入 `main`，不要复用已有发行标签。
+3. 打开 **Actions → 发布插件 → Run workflow**，选择 `main`。工作流会先验证 SDK 的公钥指纹、签名和内置版本，再签名发布 `.mihub`。公开附件回读一致后才会更新 `catalog` 分支。可在上面的安装地址核对新版本和签名身份。
+
+### 使用 SDK 1.6.1 手动发布
+
+如果 1.6.2 尚未就绪，可继续用已发布的 1.6.1，沿用同一枚源私钥。1.6.1 不提供可复用工作流，也不支持 `--version`。把下面的包名换成 `pack` 的实际输出，清单输出目录须为空。
+
+```sh
+python ../download_plugin_sdk.py 1.6.1 --output ../xmhub-plugin-1.6.1.pyz
+python ../xmhub-plugin-1.6.1.pyz check .
+python ../xmhub-plugin-1.6.1.pyz pack . --key ../source-keys/private.pem --out dist
+python ../xmhub-plugin-1.6.1.pyz catalog dist/quicknote-0.1.3.mihub --key ../source-keys/private.pem --out ../quicknote-catalog
+```
+
+将已签名的原包上传至对应的 `plugin-quicknote-v<版本>` Release，核对公开下载的文件与本地完全一致，再将生成的清单、签名、公钥和图标发布到 `catalog` 分支根目录。[开发工具和协议](https://github.com/zhao0349/xiaomi-nas-plugin-hub/blob/main/docs/EXTENSION_DEVELOPMENT.md)
